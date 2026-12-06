@@ -11,7 +11,7 @@
         <PackageVersion Include="Escendit.Tools.CodeAnalysis.SecurityCodeScanAnalyzers" Version="0.5.0"/>
         <PackageVersion Include="Escendit.Tools.CodeAnalysis.SonarAnalyzers" Version="0.5.0"/>
         <PackageVersion Include="Escendit.Tools.CodeAnalysis.StyleCopAnalyzers" Version="0.5.0"/>
-        <PackageVersion Include="Escendit.Tools.CodeAnalysis.xUnitAnalyzers" Version="0.1.0-rc.21"/>
+        <PackageVersion Include="Escendit.Tools.CodeAnalysis.xUnitAnalyzers" Version="0.1.0"/>
         <PackageVersion Include="Escendit.Tools.SourceLink.GitHub" Version="0.4.0"/>
         <PackageVersion Include="GitVersion.MsBuild" Version="5.12.0"/>
         <PackageVersion Include="JunitXml.TestLogger" Version="3.0.134"/>
