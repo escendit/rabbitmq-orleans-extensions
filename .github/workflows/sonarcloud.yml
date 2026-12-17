@@ -80,6 +80,9 @@ jobs:
             /d:sonar.cs.opencover.reportsPaths=**/TestResults/*/coverage.opencover.xml `
             /d:sonar.coverage.exclusions="**Test*.cs"
           dotnet build --configuration Release
+          # Tests are gated by build.yml (which starts RabbitMQ). Here, integration tests
+          # can't reach a broker, so don't let a test failure skip the analysis upload.
+          $PSNativeCommandUseErrorActionPreference = $false
           dotnet test `
             --configuration Release `
             --no-build `
@@ -88,4 +91,6 @@ jobs:
             --results-directory TestResults/ `
             --logger "trx;LogFilePrefix=test-results" `
             -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+          if ($LASTEXITCODE -ne 0) { Write-Output "::warning::dotnet test exited with code $LASTEXITCODE; continuing with analysis upload" }
+          $PSNativeCommandUseErrorActionPreference = $true
           .\.sonar\scanner\dotnet-sonarscanner end
