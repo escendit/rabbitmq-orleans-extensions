@@ -12,66 +12,69 @@ jobs:
   build:
     name: Build and analyze
     runs-on: windows-latest
-    if: github.repository_owner == 'escendit'
+    # Secretless (OIDC) analysis: forks are not granted `id-token: write`, so skip fork PRs.
+    if: >-
+      github.repository_owner == 'escendit' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      id-token: write # lets the job request a GitHub OIDC identity token
+      contents: read
     steps:
       - name: Install GitVersion
-        uses: gittools/actions/gitversion/setup@v1
+        uses: gittools/actions/gitversion/setup@dcb17efb49ec7f20efdebce79cc397a3952c63db # v1.2.0
         with:
           versionSpec: '5.x'
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
         with:
-          java-version: 17
+          java-version: 21
           distribution: 'zulu'
       - name: Setup .NET Core SDK 7, 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: |
             7.0.x
             8.0.x
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0
       - name: Determine Version
-        uses: gittools/actions/gitversion/execute@v1
+        uses: gittools/actions/gitversion/execute@dcb17efb49ec7f20efdebce79cc397a3952c63db # v1.2.0
         with:
           useConfigFile: true
-      - name: Cache SonarCloud packages
-        uses: actions/cache@v4
+      - name: Cache SonarQube Cloud packages and scanner
+        id: cache-sonar
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ~\sonar\cache
+          path: ~\.sonar\cache
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
-      - name: Cache SonarCloud scanner
-        id: cache-sonar-scanner
-        uses: actions/cache@v4
-        with:
-          path: .\.sonar\scanner
-          key: ${{ runner.os }}-sonar-scanner
-          restore-keys: ${{ runner.os }}-sonar-scanner
-      - name: Install SonarCloud scanner
-        if: steps.cache-sonar-scanner.outputs.cache-hit != 'true'
-        shell: powershell
-        run: |
-          New-Item -Path .\.sonar\scanner -ItemType Directory
-          dotnet tool update dotnet-sonarscanner --tool-path .\.sonar\scanner
+      - name: Install SonarQube Cloud scanner
+        if: steps.cache-sonar.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: dotnet tool update dotnet-sonarscanner --tool-path "$env:USERPROFILE\.sonar\cache\scanner"
+      - name: Authenticate to SonarQube Cloud
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - name: Build and analyze
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: ${{ env.SONAR_TOKEN != null }}
-        shell: powershell
+        shell: pwsh
         run: |
-          .\.sonar\scanner\dotnet-sonarscanner begin `
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          & "$env:USERPROFILE\.sonar\cache\scanner\dotnet-sonarscanner" begin `
             /k:"escendit_rabbitmq-orleans-extensions" `
             /o:"escendit" `
             /v:${{ env.GitVersion_FullSemVer }} `
-            /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
             /d:sonar.host.url="https://sonarcloud.io" `
             /d:sonar.cs.vstest.reportsPaths=**/TestResults/*.trx `
             /d:sonar.cs.opencover.reportsPaths=**/TestResults/*/coverage.opencover.xml `
             /d:sonar.coverage.exclusions="**Test*.cs"
           dotnet build --configuration Release
+          # Tests are gated by build.yml (which starts RabbitMQ). Here, integration tests
+          # can't reach a broker, so don't let a test failure skip the analysis upload.
+          $PSNativeCommandUseErrorActionPreference = $false
           dotnet test `
             --configuration Release `
             --no-build `
@@ -80,4 +83,6 @@ jobs:
             --results-directory TestResults/ `
             --logger "trx;LogFilePrefix=test-results" `
             -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
-          .\.sonar\scanner\dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          if ($LASTEXITCODE -ne 0) { Write-Output "::warning::dotnet test exited with code $LASTEXITCODE; continuing with analysis upload" }
+          $PSNativeCommandUseErrorActionPreference = $true
+          & "$env:USERPROFILE\.sonar\cache\scanner\dotnet-sonarscanner" end
