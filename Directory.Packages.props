@@ -14,7 +14,7 @@
         <PackageVersion Include="Escendit.Tools.CodeAnalysis.xUnitAnalyzers" Version="0.1.0"/>
         <PackageVersion Include="Escendit.Tools.SourceLink.GitHub" Version="0.4.0"/>
         <PackageVersion Include="GitVersion.MsBuild" Version="5.12.0"/>
-        <PackageVersion Include="JunitXml.TestLogger" Version="3.1.12"/>
+        <PackageVersion Include="JunitXml.TestLogger" Version="8.1.0"/>
         <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4"/>
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.8.0"/>
         <PackageVersion Include="NSubstitute" Version="5.1.0"/>
