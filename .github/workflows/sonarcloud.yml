@@ -12,7 +12,14 @@ jobs:
   build:
     name: Build and analyze
     runs-on: windows-latest
-    if: github.repository_owner == 'escendit'
+    # Secretless (OIDC) analysis: forks are not granted `id-token: write`, so skip fork PRs.
+    if: >-
+      github.repository_owner == 'escendit' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      id-token: write # lets the job request a GitHub OIDC identity token
+      contents: read
     steps:
       - name: Install GitVersion
         uses: gittools/actions/gitversion/setup@v1
@@ -55,18 +62,19 @@ jobs:
         run: |
           New-Item -Path .\.sonar\scanner -ItemType Directory
           dotnet tool update dotnet-sonarscanner --tool-path .\.sonar\scanner
+      - name: Authenticate to SonarQube Cloud
+        uses: SonarSource/sonarqube-auth-action@v1
       - name: Build and analyze
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: ${{ env.SONAR_TOKEN != null }}
-        shell: powershell
+        shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
           .\.sonar\scanner\dotnet-sonarscanner begin `
             /k:"escendit_rabbitmq-orleans-extensions" `
             /o:"escendit" `
             /v:${{ env.GitVersion_FullSemVer }} `
-            /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
             /d:sonar.host.url="https://sonarcloud.io" `
             /d:sonar.cs.vstest.reportsPaths=**/TestResults/*.trx `
             /d:sonar.cs.opencover.reportsPaths=**/TestResults/*/coverage.opencover.xml `
@@ -80,4 +88,4 @@ jobs:
             --results-directory TestResults/ `
             --logger "trx;LogFilePrefix=test-results" `
             -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
-          .\.sonar\scanner\dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          .\.sonar\scanner\dotnet-sonarscanner end
