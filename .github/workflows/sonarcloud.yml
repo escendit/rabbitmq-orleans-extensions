@@ -22,7 +22,7 @@ jobs:
       contents: read
     steps:
       - name: Install GitVersion
-        uses: gittools/actions/gitversion/setup@dcb17efb49ec7f20efdebce79cc397a3952c63db # v1.2.0
+        uses: gittools/actions/gitversion/setup@389fe43e6b0189b98c40c43553070ac029304635 # v5.0.0
         with:
           versionSpec: '5.x'
       - name: Set up JDK 21
@@ -40,7 +40,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Determine Version
-        uses: gittools/actions/gitversion/execute@dcb17efb49ec7f20efdebce79cc397a3952c63db # v1.2.0
+        uses: gittools/actions/gitversion/execute@389fe43e6b0189b98c40c43553070ac029304635 # v5.0.0
         with:
           useConfigFile: true
       - name: Cache SonarQube Cloud packages and scanner
