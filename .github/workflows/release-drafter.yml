@@ -1,39 +1,59 @@
-﻿name: Release Drafter
+name: Release Drafter
 
 on:
   push:
     branches:
       - main
-  pull_request_target:
+  pull_request:
     types:
       - edited
       - opened
       - reopened
       - synchronize
+      - labeled
+      - unlabeled
   workflow_dispatch:
-    inputs:
-      release-type:
-        type: choice
-        default: prerelease
-        description: Release Type
-        options:
-          - release
-          - prerelease
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref_type != 'tag' }}
 
+permissions:
+  contents: read
+
 jobs:
-  update_release_draft:
+  auto_label:
+    name: "Auto Label"
+    if: github.event_name == 'pull_request'
     permissions:
-      contents: write
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - name: "Draft Release"
-        uses: release-drafter/release-drafter@v6.0.0
+      - uses: release-drafter/release-drafter/autolabeler@v8
+
+  update_prerelease_draft:
+    name: "Update Pre-Release Draft"
+    permissions:
+      contents: write
+      pull-requests: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Draft Pre-Release"
+        uses: release-drafter/release-drafter@v8
         with:
-          prerelease: ${{ github.event.inputs.release-type != 'release' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          prerelease: true
+          prerelease-identifier: rc
+
+  update_release_draft:
+    name: "Update Release Draft"
+    permissions:
+      contents: write
+      pull-requests: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Draft Release"
+        uses: release-drafter/release-drafter@v8
+        with:
+          # Required: the shared config sets prerelease-identifier, which
+          # turns prerelease on unless the input is explicitly false.
+          prerelease: false
