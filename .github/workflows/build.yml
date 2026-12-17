@@ -31,7 +31,7 @@ jobs:
           plugins: rabbitmq_stream
 
       - name: Setup .NET Core SDK 7, 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             7.0.x
