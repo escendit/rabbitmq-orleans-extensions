@@ -28,7 +28,7 @@
         <PackageVersion Include="Microsoft.Orleans.Sdk" Version="7.2.7"/>
         <PackageVersion Include="Microsoft.Orleans.Streaming" Version="7.2.7"/>
         <PackageVersion Include="Microsoft.Orleans.TestingHost" Version="7.2.7"/>
-        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="1.1.1"/>
+        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101"/>
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
         <PackageVersion Include="Microsoft.Orleans.EventSourcing" Version="8.1.0"/>
@@ -36,6 +36,6 @@
         <PackageVersion Include="Microsoft.Orleans.Sdk" Version="8.1.0"/>
         <PackageVersion Include="Microsoft.Orleans.Streaming" Version="8.1.0"/>
         <PackageVersion Include="Microsoft.Orleans.TestingHost" Version="8.1.0"/>
-        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0"/>
+        <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101"/>
     </ItemGroup>
 </Project>
