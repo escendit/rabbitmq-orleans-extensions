@@ -35,7 +35,7 @@
         <PackageVersion Include="Microsoft.Orleans.Runtime" Version="8.1.0"/>
         <PackageVersion Include="Microsoft.Orleans.Sdk" Version="8.1.0"/>
         <PackageVersion Include="Microsoft.Orleans.Streaming" Version="8.1.0"/>
-        <PackageVersion Include="Microsoft.Orleans.TestingHost" Version="8.1.0"/>
+        <PackageVersion Include="Microsoft.Orleans.TestingHost" Version="8.2.0"/>
         <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0"/>
     </ItemGroup>
 </Project>
